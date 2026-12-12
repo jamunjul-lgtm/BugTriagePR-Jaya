@@ -4,6 +4,11 @@ import re
 
 # (pattern, message, suggestion, severity). Kept close to the Okta developer docs conventions
 # and to the repo's own .woke.yaml inclusive-language checks.
+# An Okta org URL such as https://dev-123456.okta.com, but not Okta's own public sites.
+ORG_URL = r"https?://(?!(?:developer|www|help|support|login)\.okta\.com)[a-z0-9-]+\.(?:okta|oktapreview)\.com\b"
+# Rules that also apply inside code fences: samples are where secrets and real org URLs leak.
+CODE_RULES = {"blocker", ORG_URL}
+
 LINE_RULES = [
     (r"\bclick here\b", "Avoid \"click here\" link text; describe the destination.", "Use descriptive link text.", "minor"),
     (r"\b(whitelist|blacklist)\b", "Non-inclusive term (the repo's woke check also flags this).", "Use allowlist / blocklist.", "major"),
@@ -12,7 +17,7 @@ LINE_RULES = [
     (r"\be\.g\.|\bi\.e\.", "Latin abbreviations are discouraged in Okta docs.", "Use \"for example\" / \"that is\".", "nit"),
     (r"\blog ?in to\b|\blogin to\b", "Okta docs use \"sign in\" for the verb.", "Use \"sign in to\".", "minor"),
     (r"\bOKTA\b(?![-_])", "Product name casing.", "Use \"Okta\".", "nit"),
-    (r"https?://[a-z0-9-]+\.okta\.com(?!/)", "Real-looking Okta org URL in docs.", "Use the {yourOktaDomain} placeholder.", "minor"),
+    (ORG_URL, "Real-looking Okta org URL in docs.", "Use the {yourOktaDomain} placeholder.", "minor"),
     (r"https?://developer\.okta\.com/docs/", "Absolute link to the docs site.", "Use a relative /docs/... link so it works in previews.", "nit"),
     (r"\bTODO\b|\bTBD\b|\bFIXME\b", "Unresolved placeholder text.", "Resolve before merging.", "major"),
     (r"(?:api[_-]?key|client[_-]?secret|token)\s*[:=]\s*['\"]?[A-Za-z0-9_\-]{24,}", "Possible secret in sample code.", "Replace with a placeholder like {clientSecret}.", "blocker"),
@@ -49,8 +54,8 @@ def check_patch(filename: str, patch: str) -> list[dict]:
         if not is_md:
             continue
         for pattern, msg, fix, sev in LINE_RULES:
-            # Prose rules don't apply inside code fences; the secret rule does.
-            if in_code and sev != "blocker":
+            # Prose rules don't apply inside code fences; the secret and org-URL rules do.
+            if in_code and sev not in CODE_RULES and pattern not in CODE_RULES:
                 continue
             if re.search(pattern, line, flags=0 if pattern == r"\bOKTA\b(?![-_])" else re.IGNORECASE):
                 findings.append({"file": filename, "line": new_line, "severity": sev, "rule": "style",
