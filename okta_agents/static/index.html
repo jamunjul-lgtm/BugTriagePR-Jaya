@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Okta Docs Agents</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">◎</span>
+      <div>
+        <h1>Okta Docs Agents</h1>
+        <div class="sub" id="repo-line">Loading…</div>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-view="inbox" class="active">Inbox</button>
+      <button role="tab" data-view="runs">Runs</button>
+      <button role="tab" data-view="analytics">Analytics</button>
+    </nav>
+    <div class="status" id="status-pills"></div>
+  </header>
+
+  <main>
+    <section id="view-inbox" class="view">
+      <div class="toolbar">
+        <div class="seg" id="kind-filter">
+          <button data-kind="all" class="active">All</button>
+          <button data-kind="pr">Pull requests</button>
+          <button data-kind="issue">Issues</button>
+        </div>
+        <input id="search" type="search" placeholder="Filter by title, author, #number">
+        <div class="spacer"></div>
+        <span id="batch-status" class="muted"></span>
+        <button class="btn" id="btn-batch">Triage untriaged (10)</button>
+        <button class="btn" id="btn-hygiene">Run hygiene sweep</button>
+      </div>
+      <div class="table-wrap">
+        <table class="items">
+          <thead><tr><th>#</th><th>Title</th><th>Author</th><th>Updated</th><th>Triage</th><th>Review</th><th></th></tr></thead>
+          <tbody id="items-body"><tr><td colspan="7" class="muted">Loading open items from GitHub…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-runs" class="view" hidden>
+      <div class="toolbar">
+        <div class="seg" id="agent-filter">
+          <button data-agent="" class="active">All agents</button>
+          <button data-agent="triage">Triage</button>
+          <button data-agent="review">Review</button>
+          <button data-agent="hygiene">Hygiene</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="items">
+          <thead><tr><th>Run</th><th>Agent</th><th>Target</th><th>Result</th><th>Mode</th><th>Latency</th><th>Cost</th><th>Feedback</th><th>When</th></tr></thead>
+          <tbody id="runs-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-analytics" class="view" hidden>
+      <div class="toolbar">
+        <div class="seg" id="range-filter">
+          <button data-days="7">7 days</button>
+          <button data-days="30" class="active">30 days</button>
+          <button data-days="90">90 days</button>
+        </div>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <div class="grid">
+        <figure class="card wide"><figcaption>Agent runs per day</figcaption><div id="ch-runs"></div></figure>
+        <figure class="card"><figcaption>Triage: category</figcaption><div id="ch-cat"></div></figure>
+        <figure class="card"><figcaption>Triage: priority</figcaption><div id="ch-prio"></div></figure>
+        <figure class="card"><figcaption>Review findings by severity</figcaption><div id="ch-sev"></div></figure>
+        <figure class="card"><figcaption>Review findings by rule</figcaption><div id="ch-rule"></div></figure>
+        <figure class="card"><figcaption>Open PRs by age</figcaption><div id="ch-age"></div></figure>
+        <figure class="card"><figcaption>Claude spend per day (USD)</figcaption><div id="ch-cost"></div></figure>
+        <figure class="card wide"><figcaption>Per-agent performance</figcaption><div id="agent-table"></div></figure>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="drawer">
+    <div class="drawer-head">
+      <div id="drawer-title"></div>
+      <button class="icon" id="drawer-close" aria-label="Close">✕</button>
+    </div>
+    <div id="drawer-body"></div>
+  </dialog>
+  <div id="tooltip" role="tooltip" hidden></div>
+  <div id="toast" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

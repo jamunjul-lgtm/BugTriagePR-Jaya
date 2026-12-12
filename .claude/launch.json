@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "okta-agents",
+      "runtimeExecutable": ".venv/bin/python",
+      "runtimeArgs": ["-m", "okta_agents.cli", "serve", "--port", "8000"],
+      "port": 8000
+    }
+  ]
+}

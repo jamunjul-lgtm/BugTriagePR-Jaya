@@ -1,0 +1,6 @@
+.venv/
+.env
+agents.db
+__pycache__/
+okta-developer-docs/
+.DS_Store
